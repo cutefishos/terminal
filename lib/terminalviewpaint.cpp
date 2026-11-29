@@ -118,6 +118,7 @@ struct PaintFrame
     std::vector<Glyph> glyphs;
     // Filled over the glyphs: box drawing, decorations, thin cursors.
     std::vector<std::pair<Rect, ui::Color>> over;
+    std::vector<ui::GlyphCluster> run;
 
     void fill(const Rect& rect, ui::Color color)
     {
@@ -128,6 +129,32 @@ struct PaintFrame
     {
         if (rect.width() > 0 && rect.height() > 0 && color.a > 0)
             over.emplace_back(rect, color);
+    }
+
+    void draw(CellFont& font)
+    {
+        // A row is rendered as soon as it has been collected.  Keeping a
+        // whole viewport here makes a large window allocate and retain one
+        // string and one glyph record for every non-empty cell.
+        run.reserve(glyphs.size());
+        for (size_t i = 0; i < glyphs.size();) {
+            const Glyph& first = glyphs[i];
+            run.clear();
+            size_t end = i;
+            while (end < glyphs.size() && glyphs[end].style == first.style
+                   && glyphs[end].color == first.color && glyphs[end].baseline == first.baseline) {
+                run.push_back({texts[glyphs[end].text], double(glyphs[end].x)});
+                ++end;
+            }
+            font.draw(painter, first.style, first.color, first.baseline, run);
+            i = end;
+        }
+        for (const auto& [rect, color] : over)
+            fillDevice(painter, rect, color);
+
+        texts.clear();
+        glyphs.clear();
+        over.clear();
     }
 };
 
@@ -185,8 +212,13 @@ void TerminalView::paintRows(ui::Painter& painter)
     const bool showCursor = cursor.visible && cursor.viewport_has_value && m_preedit.empty()
             && (!focused || !m_cursorHidden);
 
-    PaintFrame frame{painter, {}, {}, {}};
-    frame.texts.reserve(size_t(m_columns) * size_t(m_lines + 2));
+    PaintFrame frame{painter, {}, {}, {}, {}};
+    // Keep capacity bounded by a row.  The vectors are reused for every row
+    // below instead of allocating for the entire viewport on every paint.
+    frame.texts.reserve(size_t(m_columns));
+    frame.glyphs.reserve(size_t(m_columns));
+    frame.over.reserve(size_t(m_columns));
+    frame.run.reserve(size_t(m_columns));
     bool blinkingText = false;
     uint32_t codepoints[16];
 
@@ -195,7 +227,9 @@ void TerminalView::paintRows(ui::Painter& painter)
         int32_t line = 0;
         ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_VIEWPORT_Y, &line);
         const int rowTop = top + line * cell.height;
-        if (rowTop >= clipBottom || rowTop + cell.height <= clipTop)
+        if (rowTop >= clipBottom)
+            break;
+        if (rowTop + cell.height <= clipTop)
             continue;
         GhosttyRenderStateRowSelection selection = GHOSTTY_INIT_SIZED(GhosttyRenderStateRowSelection);
         const bool hasSelection = ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_SELECTION,
@@ -305,24 +339,9 @@ void TerminalView::paintRows(ui::Painter& painter)
             frame.texts.emplace_back(reinterpret_cast<const char32_t*>(codepoints), length);
             frame.glyphs.push_back({frame.texts.size() - 1, fontStyle, textColor, box.x(), baseline});
         }
-    }
 
-    // One call for each run of one style, colour and row.
-    std::vector<ui::GlyphCluster> run;
-    for (size_t i = 0; i < frame.glyphs.size();) {
-        const PaintFrame::Glyph& first = frame.glyphs[i];
-        run.clear();
-        size_t end = i;
-        while (end < frame.glyphs.size() && frame.glyphs[end].style == first.style
-               && frame.glyphs[end].color == first.color && frame.glyphs[end].baseline == first.baseline) {
-            run.push_back({frame.texts[frame.glyphs[end].text], double(frame.glyphs[end].x)});
-            ++end;
-        }
-        m_font.draw(painter, first.style, first.color, first.baseline, run);
-        i = end;
+        frame.draw(m_font);
     }
-    for (const auto& [rect, color] : frame.over)
-        fillDevice(painter, rect, color);
 
     for (const Segment& segment : m_linkSegments) {
         const int y = top + segment.line * cell.height + cell.baseline + cell.underline;
