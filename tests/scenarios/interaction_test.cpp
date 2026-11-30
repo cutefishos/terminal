@@ -145,13 +145,17 @@ TEST(InteractionTest, FocusReportsFollowTheWindowsKeyboard)
     ASSERT_TRUE(waitFor([&] { return shownTab(driver)->session().terminal().mode(GHOSTTY_MODE_FOCUS_EVENT); }));
     // The window draws a frame for each change, as on screen.
     driver.window().grab();
-    const std::string before = contents(path);
+    // The window's first focus reaches the program only if it came after the mode, which is a race.
+    auto received = [&](const std::string& reports) {
+        const std::string text = contents(path);
+        return text == reports || text == "\033[I" + reports;
+    };
     driver.setKeyboardFocus(false);
     driver.window().grab();
-    EXPECT_TRUE(waitFor([&] { return contents(path) == before + "\033[O"; })) << contents(path);
+    EXPECT_TRUE(waitFor([&] { return received("\033[O"); })) << contents(path);
     driver.setKeyboardFocus(true);
     driver.window().grab();
-    EXPECT_TRUE(waitFor([&] { return contents(path) == before + "\033[O\033[I"; })) << contents(path);
+    EXPECT_TRUE(waitFor([&] { return received("\033[O\033[I"); })) << contents(path);
 }
 
 TEST(InteractionTest, ControlClickOnALinkGoesToAProgramTakingTheMouse)
