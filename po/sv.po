@@ -1,0 +1,299 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: terminal\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos/terminal/issues\n"
+"POT-Creation-Date: 2026-10-31 16:05+0800\n"
+"PO-Revision-Date: 2026-12-03 21:16+0100\n"
+"Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
+"Language-Team: Swedish\n"
+"Language: sv_SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/findbar.cpp
+msgid "Find"
+msgstr "Hitta"
+
+#: src/settingsdialog.cpp
+msgid "Theme"
+msgstr "Tema"
+
+#: src/settingsdialog.cpp
+msgid "Font"
+msgstr "Teckensnitt"
+
+#: src/settingsdialog.cpp
+msgid "Font Size"
+msgstr "Teckenstorlek"
+
+#: src/settingsdialog.cpp
+msgid "Blinking Cursor"
+msgstr "Blinkande markör"
+
+#: src/settingsdialog.cpp
+msgid "Opacity"
+msgstr "Opacitet"
+
+#: src/settingsdialog.cpp
+msgid "Window Blur"
+msgstr "Fönsteroskärpa"
+
+#: src/settingsdialog.cpp
+msgid "Cursor Shape"
+msgstr "Markörens form"
+
+#. TRANSLATORS: the shapes of the text cursor.
+#: src/settingsdialog.cpp
+msgid "Block"
+msgstr "Block"
+
+#: src/settingsdialog.cpp
+msgid "Underline"
+msgstr "Understrykning"
+
+#: src/settingsdialog.cpp
+msgid "I-Beam"
+msgstr "I-formad markör"
+
+#: src/settingsdialog.cpp
+msgid "Scrollback"
+msgstr "Rullningshistorik"
+
+#: src/settingsdialog.cpp
+msgid "1,000 lines"
+msgstr "1 000 rader"
+
+#: src/settingsdialog.cpp
+msgid "10,000 lines"
+msgstr "10 000 rader"
+
+#: src/settingsdialog.cpp
+msgid "100,000 lines"
+msgstr "100 000 rader"
+
+#: src/settingsdialog.cpp
+msgid "Unlimited"
+msgstr "Obegränsad"
+
+#: src/settingsdialog.cpp
+msgid "Flash on Bell"
+msgstr "Blixtra vid ljudsignal"
+
+#: src/settingsdialog.cpp
+msgid "Warn Before Pasting Multiple Lines"
+msgstr "Varna innan du klistrar in flera rader"
+
+#. TRANSLATORS: a font size in points.
+#: src/settingsdialog.cpp src/terminalwindow.cpp
+#, python-brace-format
+msgid "{size} pt"
+msgstr "{size} pt"
+
+#. TRANSLATORS: a percentage, such as "80%".
+#: src/settingsdialog.cpp
+#, python-brace-format
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#: src/settingsdialog.cpp src/terminalpage.cpp
+msgid "Settings"
+msgstr "Inställningar"
+
+#: src/terminalpage.cpp
+msgid "Open Link"
+msgstr "Öppna länken"
+
+#: src/terminalpage.cpp
+msgid "Copy Link"
+msgstr "Kopiera länk"
+
+#: src/terminalpage.cpp
+#, python-brace-format
+msgid "Open “{name}”"
+msgstr "Öppna \"{name}\""
+
+#: src/terminalpage.cpp
+msgid "Show in File Manager"
+msgstr "Visa i filhanteraren"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Copy"
+msgstr "Kopiera"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Paste"
+msgstr "Klistra in"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Select All"
+msgstr "Markera allt"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Find…"
+msgstr "Hitta..."
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Clear Scrollback"
+msgstr "Rensa rullningshistoriken"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Reset Terminal"
+msgstr "Återställ terminal"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "New Tab"
+msgstr "Ny flik"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "New Window"
+msgstr "Nytt fönster"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Open File Manager"
+msgstr "Öppna filhanteraren"
+
+#: src/terminalpage.cpp
+msgid "Exit full screen"
+msgstr "Avsluta helskärm"
+
+#: src/terminalpage.cpp
+msgid "Full screen"
+msgstr "Helskärm"
+
+#: src/terminalwindow.cpp
+msgid "Rename Tab…"
+msgstr "Byt namn på flik..."
+
+#: src/terminalwindow.cpp
+msgid "Close Tab"
+msgstr "Stäng flik"
+
+#: src/terminalwindow.cpp
+msgid "Close Other Tabs"
+msgstr "Stäng andra flikar"
+
+#: src/terminalwindow.cpp
+msgid "Process is running, are you sure you want to quit?"
+msgstr "Processen körs, är du säker på att du vill avsluta?"
+
+#: src/terminalwindow.cpp
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: src/terminalwindow.cpp
+msgid "OK"
+msgstr "OK"
+
+#: src/terminalwindow.cpp cutefish-terminal.desktop
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/terminalwindow.cpp
+msgid "Runs a shell and the programs started in it."
+msgstr "Kör ett skal och programmen som startas i det."
+
+#: src/terminalwindow.cpp
+msgid "Open this link?"
+msgstr "Vill du öppna den här länken?"
+
+#: src/terminalwindow.cpp
+msgid "Open"
+msgstr "Öppna"
+
+#: src/terminalwindow.cpp
+#, python-brace-format
+msgid "Paste {n} line?"
+msgid_plural "Paste {n} lines?"
+msgstr[0] "Klistra in {n} rad?"
+msgstr[1] "Klistra in {n} rader?"
+
+#: src/terminalwindow.cpp
+msgid "Paste this line and press Enter?"
+msgstr "Klistra in den här raden och tryck på Enter?"
+
+#: src/terminalwindow.cpp
+msgid "About Terminal"
+msgstr "Om Terminal"
+
+#: src/terminalwindow.cpp
+msgid "Settings…"
+msgstr "Inställningar..."
+
+#: src/terminalwindow.cpp
+msgid "Hide Terminal"
+msgstr "Dölj Terminal"
+
+#: src/terminalwindow.cpp
+msgid "Quit Terminal"
+msgstr "Avsluta terminalen"
+
+#: src/terminalwindow.cpp
+msgid "Shell"
+msgstr "Skal"
+
+#: src/terminalwindow.cpp
+msgid "Close Window"
+msgstr "Stäng fönstret"
+
+#: src/terminalwindow.cpp
+msgid "Edit"
+msgstr "Redigera"
+
+#: src/terminalwindow.cpp
+msgid "Clear Screen and Scrollback"
+msgstr "Rensa skärmen och rullningshistoriken"
+
+#: src/terminalwindow.cpp
+msgid "View"
+msgstr "Visa"
+
+#: src/terminalwindow.cpp
+msgid "Bigger"
+msgstr "Större"
+
+#: src/terminalwindow.cpp
+msgid "Smaller"
+msgstr "Mindre"
+
+#: src/terminalwindow.cpp
+msgid "Actual Size"
+msgstr "Verklig storlek"
+
+#: src/terminalwindow.cpp
+msgid "Enter Full Screen"
+msgstr "Öppna helskärm"
+
+#: src/terminalwindow.cpp
+msgid "Exit Full Screen"
+msgstr "Avsluta helskärm"
+
+#: src/terminalwindow.cpp
+msgid "Window"
+msgstr "Fönster"
+
+#: src/terminalwindow.cpp
+msgid "Minimize"
+msgstr "Minimera"
+
+#: src/terminalwindow.cpp
+msgid "Zoom"
+msgstr "Zooma"
+
+#: src/terminalwindow.cpp
+msgid "Show Previous Tab"
+msgstr "Visa föregående flik"
+
+#: src/terminalwindow.cpp
+msgid "Show Next Tab"
+msgstr "Visa nästa flik"
+
+#: src/terminalwindow.cpp
+msgid "Move Tab Left"
+msgstr "Flytta fliken åt vänster"
+
+#: src/terminalwindow.cpp
+msgid "Move Tab Right"
+msgstr "Flytta flik åt höger"
