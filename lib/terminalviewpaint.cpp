@@ -80,6 +80,7 @@ void TerminalView::updateRenderState()
         if (position.second >= 0)
             requestPaint(rowRect(position.second));
         m_lastCursor = position;
+        updateTextInput();
         restartCursorBlink();
     }
     ghostty_render_state_clean(m_state);
