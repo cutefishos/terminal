@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: cutefish-terminal\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-10-31 16:05+0800\n"
+"PO-Revision-Date: 2026-10-31 16:05+0800\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/findbar.cpp
+msgid "Find"
+msgstr "Etsi"
+
+#: src/settingsdialog.cpp
+msgid "Theme"
+msgstr "Teema"
+
+#: src/settingsdialog.cpp
+msgid "Font"
+msgstr "Fontti"
+
+#: src/settingsdialog.cpp
+msgid "Font Size"
+msgstr "Fonttikoko"
+
+#: src/settingsdialog.cpp
+msgid "Blinking Cursor"
+msgstr "Vilkkuva kohdistin"
+
+#: src/settingsdialog.cpp
+msgid "Opacity"
+msgstr "Peittävyys"
+
+#: src/settingsdialog.cpp
+msgid "Window Blur"
+msgstr "Ikkunan sumennus"
+
+#: src/settingsdialog.cpp
+msgid "Cursor Shape"
+msgstr "Kohdistimen muoto"
+
+#. TRANSLATORS: the shapes of the text cursor.
+#: src/settingsdialog.cpp
+msgid "Block"
+msgstr "Lohko"
+
+#: src/settingsdialog.cpp
+msgid "Underline"
+msgstr "Alleviivaus"
+
+#: src/settingsdialog.cpp
+msgid "I-Beam"
+msgstr "Pystyviiva"
+
+#: src/settingsdialog.cpp
+msgid "Scrollback"
+msgstr "Vierityspuskuri"
+
+#: src/settingsdialog.cpp
+msgid "1,000 lines"
+msgstr "1 000 riviä"
+
+#: src/settingsdialog.cpp
+msgid "10,000 lines"
+msgstr "10 000 riviä"
+
+#: src/settingsdialog.cpp
+msgid "100,000 lines"
+msgstr "100 000 riviä"
+
+#: src/settingsdialog.cpp
+msgid "Unlimited"
+msgstr "Rajoittamaton"
+
+#: src/settingsdialog.cpp
+msgid "Flash on Bell"
+msgstr "Väläytä merkkiäänen yhteydessä"
+
+#: src/settingsdialog.cpp
+msgid "Warn Before Pasting Multiple Lines"
+msgstr "Varoita ennen usean rivin liittämistä"
+
+#. TRANSLATORS: a font size in points.
+#: src/settingsdialog.cpp src/terminalwindow.cpp
+#, python-brace-format
+msgid "{size} pt"
+msgstr "{size} pt"
+
+#. TRANSLATORS: a percentage, such as "80%".
+#: src/settingsdialog.cpp
+#, python-brace-format
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#: src/settingsdialog.cpp src/terminalpage.cpp
+msgid "Settings"
+msgstr "Asetukset"
+
+#: src/terminalpage.cpp
+msgid "Open Link"
+msgstr "Avaa linkki"
+
+#: src/terminalpage.cpp
+msgid "Copy Link"
+msgstr "Kopioi linkki"
+
+#: src/terminalpage.cpp
+#, python-brace-format
+msgid "Open “{name}”"
+msgstr "Avaa ”{name}”"
+
+#: src/terminalpage.cpp
+msgid "Show in File Manager"
+msgstr "Näytä tiedostonhallinnassa"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Copy"
+msgstr "Kopioi"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Paste"
+msgstr "Liitä"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Select All"
+msgstr "Valitse kaikki"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Find…"
+msgstr "Etsi…"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Clear Scrollback"
+msgstr "Tyhjennä vierityspuskuri"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Reset Terminal"
+msgstr "Palauta pääte alkutilaan"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "New Tab"
+msgstr "Uusi välilehti"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "New Window"
+msgstr "Uusi ikkuna"
+
+#: src/terminalpage.cpp src/terminalwindow.cpp
+msgid "Open File Manager"
+msgstr "Avaa tiedostonhallinta"
+
+#: src/terminalpage.cpp
+msgid "Exit full screen"
+msgstr "Poistu koko näytöstä"
+
+#: src/terminalpage.cpp
+msgid "Full screen"
+msgstr "Koko näyttö"
+
+#: src/terminalwindow.cpp
+msgid "Rename Tab…"
+msgstr "Nimeä välilehti uudelleen…"
+
+#: src/terminalwindow.cpp
+msgid "Close Tab"
+msgstr "Sulje välilehti"
+
+#: src/terminalwindow.cpp
+msgid "Close Other Tabs"
+msgstr "Sulje muut välilehdet"
+
+#: src/terminalwindow.cpp
+msgid "Process is running, are you sure you want to quit?"
+msgstr "Prosessi on käynnissä. Haluatko varmasti lopettaa?"
+
+#: src/terminalwindow.cpp
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: src/terminalwindow.cpp
+msgid "OK"
+msgstr "OK"
+
+#: src/terminalwindow.cpp cutefish-terminal.desktop
+msgid "Terminal"
+msgstr "Pääte"
+
+#: src/terminalwindow.cpp
+msgid "Runs a shell and the programs started in it."
+msgstr "Suorittaa komentotulkkia ja siinä käynnistettyjä ohjelmia."
+
+#: src/terminalwindow.cpp
+msgid "Open this link?"
+msgstr "Avataanko tämä linkki?"
+
+#: src/terminalwindow.cpp
+msgid "Open"
+msgstr "Avaa"
+
+#: src/terminalwindow.cpp
+#, python-brace-format
+msgid "Paste {n} line?"
+msgid_plural "Paste {n} lines?"
+msgstr[0] "Liitetäänkö {n} rivi?"
+msgstr[1] "Liitetäänkö {n} riviä?"
+
+#: src/terminalwindow.cpp
+msgid "Paste this line and press Enter?"
+msgstr "Liitetäänkö tämä rivi ja painetaan Enter?"
+
+#: src/terminalwindow.cpp
+msgid "About Terminal"
+msgstr "Tietoja Pääte-sovelluksesta"
+
+#: src/terminalwindow.cpp
+msgid "Settings…"
+msgstr "Asetukset…"
+
+#: src/terminalwindow.cpp
+msgid "Hide Terminal"
+msgstr "Kätke Pääte"
+
+#: src/terminalwindow.cpp
+msgid "Quit Terminal"
+msgstr "Lopeta Pääte"
+
+#: src/terminalwindow.cpp
+msgid "Shell"
+msgstr "Komentotulkki"
+
+#: src/terminalwindow.cpp
+msgid "Close Window"
+msgstr "Sulje ikkuna"
+
+#: src/terminalwindow.cpp
+msgid "Edit"
+msgstr "Muokkaa"
+
+#: src/terminalwindow.cpp
+msgid "Clear Screen and Scrollback"
+msgstr "Tyhjennä näyttö ja vierityspuskuri"
+
+#: src/terminalwindow.cpp
+msgid "View"
+msgstr "Näytä"
+
+#: src/terminalwindow.cpp
+msgid "Bigger"
+msgstr "Suurenna"
+
+#: src/terminalwindow.cpp
+msgid "Smaller"
+msgstr "Pienennä"
+
+#: src/terminalwindow.cpp
+msgid "Actual Size"
+msgstr "Todellinen koko"
+
+#: src/terminalwindow.cpp
+msgid "Enter Full Screen"
+msgstr "Siirry koko näyttöön"
+
+#: src/terminalwindow.cpp
+msgid "Exit Full Screen"
+msgstr "Poistu koko näytöstä"
+
+#: src/terminalwindow.cpp
+msgid "Window"
+msgstr "Ikkuna"
+
+#: src/terminalwindow.cpp
+msgid "Minimize"
+msgstr "Pienennä"
+
+#: src/terminalwindow.cpp
+msgid "Zoom"
+msgstr "Zoomaa"
+
+#: src/terminalwindow.cpp
+msgid "Show Previous Tab"
+msgstr "Näytä edellinen välilehti"
+
+#: src/terminalwindow.cpp
+msgid "Show Next Tab"
+msgstr "Näytä seuraava välilehti"
+
+#: src/terminalwindow.cpp
+msgid "Move Tab Left"
+msgstr "Siirrä välilehteä vasemmalle"
+
+#: src/terminalwindow.cpp
+msgid "Move Tab Right"
+msgstr "Siirrä välilehteä oikealle"
