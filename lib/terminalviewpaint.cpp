@@ -50,12 +50,9 @@ void TerminalView::updateRenderState()
         requestPaint();
     } else if (dirty == GHOSTTY_RENDER_STATE_DIRTY_PARTIAL) {
         ghostty_render_state_get(m_state, GHOSTTY_RENDER_STATE_DATA_ROW_ITERATOR, &m_rows);
-        while (ghostty_render_state_row_iterator_next(m_rows)) {
-            bool rowDirty = false;
+        uint16_t dirtyY = 0;
+        while (ghostty_render_state_row_iterator_next_dirty(m_rows, &dirtyY)) {
             int32_t line = 0;
-            ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_DIRTY, &rowDirty);
-            if (!rowDirty)
-                continue;
             ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_VIEWPORT_Y, &line);
             requestPaint(rowRect(line));
         }
@@ -203,13 +200,17 @@ void TerminalView::paintRows(ui::Painter& painter)
                                                                 &selection) == GHOSTTY_SUCCESS;
         ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_CELLS, &m_cells);
 
+        int lastTextColumn = -2;
+        bool lastTextWasNarrow = false;
         for (int column = 0; ghostty_render_state_row_cells_next(m_cells); ++column) {
             GhosttyCell raw = 0;
             ghostty_render_state_row_cells_get(m_cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW, &raw);
             GhosttyCellWide wide = GHOSTTY_CELL_WIDE_NARROW;
             ghostty_cell_get(raw, GHOSTTY_CELL_DATA_WIDE, &wide);
-            if (wide == GHOSTTY_CELL_WIDE_SPACER_TAIL || wide == GHOSTTY_CELL_WIDE_SPACER_HEAD)
+            if (wide == GHOSTTY_CELL_WIDE_SPACER_TAIL || wide == GHOSTTY_CELL_WIDE_SPACER_HEAD) {
+                lastTextWasNarrow = false;
                 continue;
+            }
             const int span = wide == GHOSTTY_CELL_WIDE_WIDE ? 2 : 1;
             const Rect box(left + column * cell.width, rowTop, cell.width * span, cell.height);
 
@@ -288,14 +289,17 @@ void TerminalView::paintRows(ui::Painter& painter)
             GhosttyCodepointBuffer graphemes{codepoints, 16, 0};
             ghostty_render_state_row_cells_get(m_cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_BUF, &graphemes);
             const size_t length = std::min<size_t>(graphemes.len, 16);
-            if (length == 0 || (length == 1 && codepoints[0] == ' '))
+            if (length == 0 || (length == 1 && codepoints[0] == ' ')) {
+                lastTextWasNarrow = false;
                 continue;
+            }
             if (length == 1 && BoxDrawing::covers(char32_t(codepoints[0]))) {
                 const BoxDrawing::Shape& shape = m_boxes.shape(char32_t(codepoints[0]), box.width(), box.height(), light);
                 if (shape.shade > 0)
                     frame.fillOver(box, textColor.withAlpha(textColor.a / 255.0 * shape.shade));
                 for (const Rect& rect : shape.rects)
                     frame.fillOver(Rect(box.x() + rect.x(), box.y() + rect.y(), rect.width(), rect.height()), textColor);
+                lastTextWasNarrow = false;
                 continue;
             }
             int fontStyle = CellFont::Regular;
@@ -303,8 +307,17 @@ void TerminalView::paintRows(ui::Painter& painter)
                 fontStyle |= CellFont::Bold;
             if (style.flags & GHOSTTY_STYLE_FLAG_ITALIC)
                 fontStyle |= CellFont::Italic;
-            frame.texts.emplace_back(reinterpret_cast<const char32_t*>(codepoints), length);
-            frame.glyphs.push_back({frame.texts.size() - 1, fontStyle, textColor, box.x(), baseline});
+            const bool canAppend = lastTextWasNarrow && lastTextColumn + 1 == column && !frame.glyphs.empty()
+                    && frame.glyphs.back().style == fontStyle && frame.glyphs.back().color == textColor
+                    && frame.glyphs.back().baseline == baseline;
+            if (canAppend) {
+                frame.texts.back().append(reinterpret_cast<const char32_t*>(codepoints), length);
+            } else {
+                frame.texts.emplace_back(reinterpret_cast<const char32_t*>(codepoints), length);
+                frame.glyphs.push_back({frame.texts.size() - 1, fontStyle, textColor, box.x(), baseline});
+            }
+            lastTextColumn = column;
+            lastTextWasNarrow = span == 1;
         }
     }
 
