@@ -32,6 +32,20 @@ static ui::Color colorOf(uint32_t rgb)
     return ui::Color::rgb(rgb);
 }
 
+// What a program copies with OSC 52, iTerm2's OSC 1337 Copy or the Kitty
+// clipboard protocol goes to the seat's clipboard, or to its primary
+// selection, whichever the program asked for.
+static void writeClipboard(ClipboardLocation location, std::optional<std::string> text)
+{
+    const ui::ClipboardMode mode = location == ClipboardLocation::Standard
+            ? ui::ClipboardMode::Clipboard
+            : ui::ClipboardMode::Selection;
+    if (text)
+        ui::Clipboard::setText(*text, mode);
+    else
+        ui::Clipboard::clear(mode);
+}
+
 TerminalView::TerminalView()
 {
     setName("terminal:view");
@@ -83,8 +97,10 @@ TerminalView::~TerminalView()
     ghostty_selection_gesture_event_free(m_dragEvent);
     ghostty_selection_gesture_event_free(m_pressEvent);
     ghostty_selection_gesture_free(m_gesture, terminal() ? terminal()->handle() : nullptr);
-    if (Terminal* terminal = this->terminal())
+    if (Terminal* terminal = this->terminal()) {
         terminal->onRenderHold = nullptr;
+        terminal->onClipboardWrite = nullptr;
+    }
     ghostty_render_state_row_cells_free(m_cells);
     ghostty_render_state_row_iterator_free(m_rows);
     ghostty_render_state_free(m_state);
@@ -107,6 +123,7 @@ void TerminalView::setSession(Session* session)
         if (m_notifiesBell)
             notifyBell();
     }));
+    session->terminal().onClipboardWrite = writeClipboard;
     session->terminal().onRenderHold = [this](bool held) {
         // The frame the program wants left on screen is the terminal as it is now.
         if (held && !m_held) {

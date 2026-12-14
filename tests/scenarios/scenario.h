@@ -201,6 +201,13 @@ inline std::string primarySelection()
     return text;
 }
 
+inline std::string clipboardText()
+{
+    std::string text;
+    cutefish::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); });
+    return text;
+}
+
 inline std::string copied(cutefish::ui::TestDriver& driver)
 {
     driver.chooseMenuItem("Edit", "Copy");

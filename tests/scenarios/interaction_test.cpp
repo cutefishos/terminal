@@ -73,6 +73,20 @@ TEST(InteractionTest, ShiftClickExtendsTheSelection)
     EXPECT_EQ(primarySelection(), "bravo charlie");
 }
 
+TEST(InteractionTest, AProgramWritingTheClipboardPutsItsTextThere)
+{
+    Scenario scenario;
+    ui::Clipboard::clear(ui::ClipboardMode::Clipboard);
+    ui::Clipboard::clear(ui::ClipboardMode::Selection);
+    // What opencode sends when it copies its own selection, or tmux with
+    // set-clipboard on.
+    ui::TestDriver& driver = scenario.open(printer(scenario, "ready\\033]52;c;Y29waWVkIGJ5IHRoZSBwcm9ncmFt\\a"));
+    ASSERT_TRUE(waitFor([&] { return shows(driver, "ready"); }));
+    EXPECT_TRUE(waitFor([] { return clipboardText() == "copied by the program"; })) << clipboardText();
+    // The selection a middle click pastes is left alone.
+    EXPECT_EQ(primarySelection(), "");
+}
+
 TEST(InteractionTest, AProgramTakingTheMouseGetsClicksAndShiftedWheelsAndClearsTheSelection)
 {
     Scenario scenario;

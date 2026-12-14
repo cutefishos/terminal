@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -49,6 +50,14 @@ struct MouseInput
     double x = 0;
     double y = 0;
     bool anyButtonPressed = false;
+};
+
+// Which of the seat's selections a program put its text on.
+enum class ClipboardLocation {
+    // What Control+V pastes.
+    Standard,
+    // What a middle click pastes.
+    Selection,
 };
 
 // One terminal's state: the screens, the scrollback, the modes, the colours
@@ -169,6 +178,11 @@ public:
     // After a write, once for any number of changes in it.
     std::function<void()> onTitleChanged;
     std::function<void()> onBell;
+    // A program put text on a clipboard (OSC 52, iTerm2 OSC 1337 Copy, the
+    // Kitty clipboard protocol), or asked to clear it (nullopt). Called
+    // inside write(), while the program waits for the answer: copy `text` to
+    // keep it past the call.
+    std::function<void(ClipboardLocation location, std::optional<std::string> text)> onClipboardWrite;
     // Synchronized output began or ended; called inside write().
     std::function<void(bool held)> onRenderHold;
 

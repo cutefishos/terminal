@@ -17,6 +17,25 @@ namespace term {
 // What a program reads back from XTVERSION.
 static constexpr std::string_view kVersion = "cutefish-terminal 1.0";
 
+static std::string stringOf(const GhosttyString& text)
+{
+    if (text.len == 0)
+        return {};
+    return std::string(reinterpret_cast<const char*>(text.ptr), text.len);
+}
+
+// The clipboards hold text only, so of what a program offers the first text
+// type is taken; anything else, such as an image, has nowhere to go.
+static bool isTextMime(const GhosttyString& mime)
+{
+    static constexpr std::string_view kText = "text/";
+    if (mime.len < kText.size())
+        return false;
+    return cutefish::base::strings::startsWith(
+            std::string_view(reinterpret_cast<const char*>(mime.ptr), mime.len), kText,
+            cutefish::base::strings::CaseSensitivity::Insensitive);
+}
+
 // The library calls these during a write, so they only note what happened or
 // hand bytes on; nothing here writes to the terminal again.
 struct TerminalCallbacks
@@ -63,6 +82,43 @@ struct TerminalCallbacks
         return true;
     }
 
+    // A program puts text on a clipboard, or asks for it to be cleared; the
+    // answer tells a protocol that waits for one whether the terminal wrote.
+    static void clipboardWrite(GhosttyTerminal, void* userdata, const GhosttyClipboardWrite* request)
+    {
+        Terminal& terminal = of(userdata);
+        // No content at all asks for the clipboard to be cleared.
+        const bool clear = request->contents_len == 0;
+        const GhosttyClipboardContent* textContent = nullptr;
+        for (size_t i = 0; i < request->contents_len && !textContent; ++i) {
+            if (isTextMime(request->contents[i].mime))
+                textContent = &request->contents[i];
+        }
+
+        // A write of only what a text clipboard cannot hold is refused.
+        const bool supported = clear || textContent;
+        const bool written = supported && terminal.onClipboardWrite != nullptr;
+        if (written) {
+            // The primary selection is what a middle click pastes; OSC 52's
+            // "selection" is the same one here, as X11 has it.
+            const ClipboardLocation location = request->location == GHOSTTY_CLIPBOARD_LOCATION_STANDARD
+                    ? ClipboardLocation::Standard
+                    : ClipboardLocation::Selection;
+            std::optional<std::string> text;
+            if (textContent)
+                text = stringOf(textContent->data);
+            terminal.onClipboardWrite(location, std::move(text));
+        }
+
+        GhosttyClipboardWriteReply reply = GHOSTTY_INIT_SIZED(GhosttyClipboardWriteReply);
+        if (written)
+            reply.result = GHOSTTY_CLIPBOARD_WRITE_RESULT_SUCCESS;
+        else
+            reply.result = supported ? GHOSTTY_CLIPBOARD_WRITE_RESULT_DENIED
+                                     : GHOSTTY_CLIPBOARD_WRITE_RESULT_UNSUPPORTED;
+        request->reply(request, &reply);
+    }
+
     static void renderHold(GhosttyTerminal, void* userdata, bool held)
     {
         Terminal& terminal = of(userdata);
@@ -88,6 +144,8 @@ Terminal::Terminal(int columns, int lines)
     ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_SIZE, reinterpret_cast<const void*>(&TerminalCallbacks::size));
     ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_COLOR_SCHEME,
                          reinterpret_cast<const void*>(&TerminalCallbacks::colorScheme));
+    ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE,
+                         reinterpret_cast<const void*>(&TerminalCallbacks::clipboardWrite));
     ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_RENDER_HOLD,
                          reinterpret_cast<const void*>(&TerminalCallbacks::renderHold));
     ghostty_terminal_set(m_terminal, GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT,

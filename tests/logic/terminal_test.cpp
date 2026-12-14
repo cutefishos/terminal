@@ -3,8 +3,10 @@
 
 #include <gtest/gtest.h>
 
+#include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <linux/input-event-codes.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
@@ -375,4 +377,46 @@ TEST(TerminalTest, PromptClickOptionsHoldUntilAReset)
     EXPECT_EQ(terminal.promptClick(), Terminal::PromptClick::Line);
     terminal.reset();
     EXPECT_EQ(terminal.promptClick(), Terminal::PromptClick::None);
+}
+
+TEST(TerminalTest, AProgramsClipboardWriteReachesTheCallback)
+{
+    Pty pty;
+    std::vector<std::pair<ClipboardLocation, std::optional<std::string>>> writes;
+    pty.terminal().onClipboardWrite = [&writes](ClipboardLocation location, std::optional<std::string> text) {
+        writes.emplace_back(location, std::move(text));
+    };
+
+    // What tmux, Neovim and opencode send to put their copy on the clipboard.
+    EXPECT_EQ(pty.print("\033]52;c;YWxwaGEgYnJhdm8=\a"), "");
+    ASSERT_EQ(writes.size(), 1u);
+    EXPECT_EQ(writes[0].first, ClipboardLocation::Standard);
+    ASSERT_TRUE(writes[0].second.has_value());
+    EXPECT_EQ(*writes[0].second, "alpha bravo");
+
+    // The primary selection, as an X11 program pastes it; then no payload at
+    // all, which asks for the clipboard to be cleared.
+    pty.print("\033]52;p;YWxwaGE=\033\\");
+    pty.print("\033]52;c;\a");
+    ASSERT_EQ(writes.size(), 3u);
+    EXPECT_EQ(writes[1].first, ClipboardLocation::Selection);
+    EXPECT_EQ(writes[1].second, "alpha");
+    EXPECT_EQ(writes[2].first, ClipboardLocation::Standard);
+    EXPECT_EQ(writes[2].second, std::nullopt);
+}
+
+TEST(TerminalTest, AClipboardWriteWithNoCallbackSendsNothingToTheProgram)
+{
+    Pty pty;
+    EXPECT_EQ(pty.print("\033]52;c;YWxwaGE=\a"), "");
+}
+
+TEST(TerminalTest, AClipboardWriteThatIsNotBase64IsIgnored)
+{
+    Pty pty;
+    int writes = 0;
+    pty.terminal().onClipboardWrite = [&writes](ClipboardLocation, std::optional<std::string>) { ++writes; };
+    pty.print("\033]52;c;not base64!\a");
+    EXPECT_EQ(writes, 0);
+    EXPECT_EQ(pty.line(0), "");
 }

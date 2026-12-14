@@ -54,6 +54,11 @@ links shown with Control, focus reports with the held key released on focus
 loss. The behaviour was reimplemented; the 600 ms cursor blink interval was
 taken over unchanged.
 
+What a program copies reaches the clipboard: the OSC 52 sequence, iTerm2's
+OSC 1337 Copy and the Kitty clipboard protocol all land on the seat's
+clipboard or its primary selection, whichever they ask for. A program that
+asks for the clipboard is told it is empty.
+
 `lib/links.cpp` matches links with Ghostty's default URL and path pattern
 (`src/config/url.zig`, v1.4.0, MIT), taken over with one lookbehind
 restructured for PCRE2; `tests/logic/links_test.cpp` runs that file's test
