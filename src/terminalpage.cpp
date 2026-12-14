@@ -114,6 +114,7 @@ void TerminalPage::applySettings()
     m_terminal->setCursorShape(settings.cursorShape());
     m_terminal->setNotifiesBell(settings.visualBell());
     m_terminal->setConfirmMultilinePaste(settings.confirmMultilinePaste());
+    m_terminal->setMouseReporting(settings.mouseReporting());
     m_terminal->setLinkColor(m_window->chromeForeground());
     m_scrollBar->setDarkMode(m_window->chromeDark());
     m_session->setScrollbackLines(settings.scrollbackLines());

@@ -118,6 +118,39 @@ TEST(InteractionTest, WheelOnTheAlternateScreenSendsArrowsOnlyInAlternateScrollM
     EXPECT_TRUE(waitFor([&] { return contents(path) == "x"; })) << contents(path);
 }
 
+TEST(InteractionTest, MouseReportingOffLetsTheMouseSelect)
+{
+    Scenario scenario;
+    scenario.settings().setMouseReporting(false);
+    const std::string path = scenario.directory() + "/received";
+    ui::TestDriver& driver = scenario.open(scenario.recorder(path, "alpha bravo charlie\\r\\n\\033[?1003h\\033[?1006h"));
+    ASSERT_TRUE(waitFor([&] { return takesTheMouse(driver); }));
+    ui::Clipboard::clear(ui::ClipboardMode::Selection);
+
+    // No Shift: with reporting off the terminal keeps the mouse.
+    clickAt(driver, cellCentre(driver, cellOf(driver, "ravo")), 2);
+    EXPECT_EQ(selection(driver), "bravo");
+    EXPECT_EQ(primarySelection(), "bravo");
+    // The program was not given the click.
+    EXPECT_EQ(contents(path).find("\033[<"), std::string::npos) << contents(path);
+}
+
+TEST(InteractionTest, MouseReportingOffKeepsTheWheelFromTheProgram)
+{
+    Scenario scenario;
+    scenario.settings().setMouseReporting(false);
+    const std::string path = scenario.directory() + "/received";
+    ui::TestDriver& driver = scenario.open(scenario.recorder(path, "\033[?1003h\033[?1006h"));
+    ASSERT_TRUE(waitFor([&] { return takesTheMouse(driver); }));
+
+    ui::ScrollEvent wheel;
+    wheel.value120Y = -120;
+    driver.scroll("tab:page", wheel);
+    driver.typeText("x");
+    // The wheel scrolls the terminal; only the typed x reaches the program.
+    EXPECT_TRUE(waitFor([&] { return contents(path) == "x"; })) << contents(path);
+}
+
 TEST(InteractionTest, OnlyAPasteThatCouldRunCommandsAsksFirst)
 {
     Scenario scenario;

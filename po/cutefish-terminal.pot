@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cutefish-terminal\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-10-31 16:05+0800\n"
+"POT-Creation-Date: 2026-12-14 14:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -86,6 +86,10 @@ msgstr ""
 msgid "Warn Before Pasting Multiple Lines"
 msgstr ""
 
+#: src/settingsdialog.cpp
+msgid "Select Text Without Holding Shift"
+msgstr ""
+
 #. TRANSLATORS: a font size in points.
 #: src/settingsdialog.cpp src/terminalwindow.cpp
 #, python-brace-format
@@ -123,7 +127,7 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: src/terminalpage.cpp src/terminalwindow.cpp
+#: src/terminalpage.cpp src/terminalwindow.cpp src/terminalwindowdialogs.cpp
 msgid "Paste"
 msgstr ""
 
@@ -187,31 +191,9 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: src/terminalwindow.cpp cutefish-terminal.desktop
+#: src/terminalwindow.cpp src/terminalwindowdialogs.cpp
+#: cutefish-terminal.desktop
 msgid "Terminal"
-msgstr ""
-
-#: src/terminalwindow.cpp
-msgid "Runs a shell and the programs started in it."
-msgstr ""
-
-#: src/terminalwindow.cpp
-msgid "Open this link?"
-msgstr ""
-
-#: src/terminalwindow.cpp
-msgid "Open"
-msgstr ""
-
-#: src/terminalwindow.cpp
-#, python-brace-format
-msgid "Paste {n} line?"
-msgid_plural "Paste {n} lines?"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/terminalwindow.cpp
-msgid "Paste this line and press Enter?"
 msgstr ""
 
 #: src/terminalwindow.cpp
@@ -296,4 +278,27 @@ msgstr ""
 
 #: src/terminalwindow.cpp
 msgid "Move Tab Right"
+msgstr ""
+
+#: src/terminalwindowdialogs.cpp
+msgid "Runs a shell and the programs started in it."
+msgstr ""
+
+#: src/terminalwindowdialogs.cpp
+msgid "Open this link?"
+msgstr ""
+
+#: src/terminalwindowdialogs.cpp
+msgid "Open"
+msgstr ""
+
+#: src/terminalwindowdialogs.cpp
+#, python-brace-format
+msgid "Paste {n} line?"
+msgid_plural "Paste {n} lines?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/terminalwindowdialogs.cpp
+msgid "Paste this line and press Enter?"
 msgstr ""

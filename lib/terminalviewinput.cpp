@@ -198,9 +198,14 @@ void TerminalView::textInput(const ui::TextInputEvent& event)
     requestPaint();
 }
 
+bool TerminalView::programHasMouse() const
+{
+    return m_mouseReporting && terminal() && terminal()->tracksMouse();
+}
+
 bool TerminalView::programTakesMouse(uint32_t modifiers) const
 {
-    return terminal() && terminal()->tracksMouse() && !(modifiers & ui::ShiftModifier);
+    return programHasMouse() && !(modifiers & ui::ShiftModifier);
 }
 
 bool TerminalView::sendMouse(MouseInput::Action action, int button, ui::PointF position, uint32_t modifiers)
@@ -226,9 +231,9 @@ bool TerminalView::scroll(const ui::ScrollEvent& event)
     if (window() && (!m_scroller || m_scroller->window() != window()))
         m_scroller = std::make_unique<ui::Scroller>(window(), this);
 
-    // Shift keeps clicks for selecting, but the wheel always goes to a
-    // program that takes the mouse.
-    const bool program = terminal() && terminal()->tracksMouse();
+    // Shift keeps clicks for selecting, but the wheel goes to a program that
+    // takes the mouse unless the setting keeps it for the terminal.
+    const bool program = programHasMouse();
     // A full-screen program without the mouse that asked for alternate
     // scrolling, such as less, gets Up and Down instead.
     const bool arrows = !program && terminal() && terminal()->usesAlternateScreen()
@@ -463,7 +468,7 @@ void TerminalView::pointerPress(const ui::PointerEvent& event)
         return;
 
     m_menuPress = event.button == ui::MouseButton::Right
-            && (!terminal()->tracksMouse() || (event.modifiers & ui::ShiftModifier));
+            && (!programHasMouse() || (event.modifiers & ui::ShiftModifier));
     m_pressedLink = event.button == ui::MouseButton::Left && showsLinks(event.modifiers)
             ? linkAt(event.position.x, event.position.y)
             : std::string();
@@ -572,7 +577,7 @@ void TerminalView::hoverMove(const ui::PointerEvent& event)
     if (m_buttons != 0)
         return;
     updateLinkHover(event.position, event.modifiers);
-    if (terminal() && terminal()->tracksMouse())
+    if (programHasMouse())
         sendMouse(MouseInput::Motion, 0, event.position, event.modifiers);
 }
 
@@ -587,7 +592,7 @@ void TerminalView::updatePointerShape()
     if (!m_linkSegments.empty())
         View::setCursorShape(ui::CursorShape::Pointer);
     else
-        View::setCursorShape(terminal() && terminal()->tracksMouse() ? ui::CursorShape::Default : ui::CursorShape::Text);
+        View::setCursorShape(programHasMouse() ? ui::CursorShape::Default : ui::CursorShape::Text);
 }
 
 // Links show, and open on a click, with Control alone held; a program
@@ -595,7 +600,7 @@ void TerminalView::updatePointerShape()
 bool TerminalView::showsLinks(uint32_t modifiers) const
 {
     Terminal* terminal = this->terminal();
-    if (!terminal || (terminal->tracksMouse() && !(modifiers & ui::ShiftModifier)))
+    if (!terminal || (programHasMouse() && !(modifiers & ui::ShiftModifier)))
         return false;
     return (modifiers & ~ui::ShiftModifier) == ui::ControlModifier;
 }

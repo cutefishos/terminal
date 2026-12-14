@@ -46,6 +46,9 @@ public:
     // The bell is passed on through notifyBell, or ignored.
     void setNotifiesBell(bool notifies) { m_notifiesBell = notifies; }
     void setConfirmMultilinePaste(bool confirm) { m_confirmMultilinePaste = confirm; }
+    // Off keeps the mouse for the terminal's own selection, whatever a
+    // program asks for; on lets a program take it, as before.
+    void setMouseReporting(bool reporting);
     // The default background over the window's; 0 leaves it to the window.
     void setBackgroundOpacity(double opacity);
     // What links under the pointer are underlined in.
@@ -150,6 +153,8 @@ private:
     void releaseHeldKey();
     bool handleScrollKey(const cutefish::ui::KeyEvent& event);
     bool sendMouse(MouseInput::Action action, int button, cutefish::ui::PointF position, uint32_t modifiers);
+    // Whether a program has the mouse now, as the setting allows it.
+    bool programHasMouse() const;
     bool programTakesMouse(uint32_t modifiers) const;
     // Without `apply` the gesture only counts the press, leaving the selection.
     void selectionPress(const cutefish::ui::PointerEvent& event, bool apply = true);
@@ -231,6 +236,7 @@ private:
 
     bool m_notifiesBell = false;
     bool m_confirmMultilinePaste = true;
+    bool m_mouseReporting = true;
     std::string m_pendingPaste;
 
     // The pointer.

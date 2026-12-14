@@ -327,8 +327,12 @@ public:
 
         visualBell = behaviour->addRow(tr("Flash on Bell"))->addControl<Switch>();
         visualBell->onToggled = [&settings](bool checked) { settings.setVisualBell(checked); };
-        confirmPaste = behaviour->addRow(tr("Warn Before Pasting Multiple Lines"), true)->addControl<Switch>();
+        confirmPaste = behaviour->addRow(tr("Warn Before Pasting Multiple Lines"))->addControl<Switch>();
         confirmPaste->onToggled = [&settings](bool checked) { settings.setConfirmMultilinePaste(checked); };
+        // The switch asks the other way round: keeping the mouse for selecting
+        // is what takes it from the programs.
+        alwaysSelect = behaviour->addRow(tr("Select Text Without Holding Shift"), true)->addControl<Switch>();
+        alwaysSelect->onToggled = [&settings](bool checked) { settings.setMouseReporting(!checked); };
     }
 
     // The settings as they are now.
@@ -366,6 +370,7 @@ public:
         scrollback->setCurrentIndex(lines == kScrollbackLines.end() ? 0 : int(lines - kScrollbackLines.begin()));
         visualBell->setChecked(settings.visualBell());
         confirmPaste->setChecked(settings.confirmMultilinePaste());
+        alwaysSelect->setChecked(!settings.mouseReporting());
         requestLayout();
     }
 
@@ -390,6 +395,7 @@ public:
     RowComboBox* scrollback;
     Switch* visualBell;
     Switch* confirmPaste;
+    Switch* alwaysSelect;
 
 protected:
     // A column, large spacing between, at whole logical pixels.

@@ -16,6 +16,7 @@ TerminalSettings::TerminalSettings(const std::string& path)
     m_scrollbackLines = int(m_settings->intValue("scrollbackLines", m_scrollbackLines));
     m_visualBell = m_settings->boolValue("visualBell", m_visualBell);
     m_confirmMultilinePaste = m_settings->boolValue("confirmMultilinePaste", m_confirmMultilinePaste);
+    m_mouseReporting = m_settings->boolValue("mouseReporting", m_mouseReporting);
     m_colorScheme = m_settings->stringValue("colorScheme", m_colorScheme);
     if (m_colorScheme.empty())
         m_colorScheme = "TokyoNight";
@@ -46,6 +47,8 @@ void TerminalSettings::save(const std::string& key)
         m_settings->setValue(key, m_visualBell);
     else if (key == "confirmMultilinePaste")
         m_settings->setValue(key, m_confirmMultilinePaste);
+    else if (key == "mouseReporting")
+        m_settings->setValue(key, m_mouseReporting);
     else if (key == "colorScheme")
         m_settings->setValue(key, m_colorScheme);
     else if (key == "opacity")
@@ -134,4 +137,12 @@ void TerminalSettings::setBlur(bool blur)
         return;
     m_blur = blur;
     save("blur");
+}
+
+void TerminalSettings::setMouseReporting(bool reporting)
+{
+    if (reporting == m_mouseReporting)
+        return;
+    m_mouseReporting = reporting;
+    save("mouseReporting");
 }

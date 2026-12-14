@@ -448,6 +448,14 @@ void TerminalView::clearSelection()
     selectionChanged();
 }
 
+void TerminalView::setMouseReporting(bool reporting)
+{
+    if (reporting == m_mouseReporting)
+        return;
+    m_mouseReporting = reporting;
+    updatePointerShape();
+}
+
 void TerminalView::selectAll()
 {
     if (Terminal* terminal = this->terminal()) {
