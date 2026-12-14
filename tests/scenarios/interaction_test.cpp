@@ -101,6 +101,26 @@ TEST(InteractionTest, AProgramTakingTheMouseGetsClicksAndShiftedWheelsAndClearsT
     EXPECT_TRUE(waitFor([&] { return contents(path).find("\033[<68;") != std::string::npos; })) << contents(path);
 }
 
+TEST(InteractionTest, AProgramTakingTheMouseGetsTheButtonWithTheDrag)
+{
+    Scenario scenario;
+    const std::string path = scenario.directory() + "/received";
+    ui::TestDriver& driver = scenario.open(scenario.recorder(path, "alpha bravo charlie\\r\\n\\033[?1003h\\033[?1006h"));
+    ASSERT_TRUE(waitFor([&] { return takesTheMouse(driver); }));
+
+    const ui::PointF start = cellCentre(driver, cellOf(driver, "ravo"));
+    const ui::PointF end = cellCentre(driver, cellOf(driver, "arlie"));
+    ui::TestInput::movePointer(driver.window(), start);
+    ui::TestInput::press(driver.window(), start);
+    ui::TestInput::movePointer(driver.window(), end);
+    ui::TestInput::release(driver.window(), end);
+
+    // The move goes as a drag, with the button it holds, which is what a
+    // program selecting text follows; without it the move is only a hover.
+    EXPECT_TRUE(waitFor([&] { return contents(path).find("\033[<32;") != std::string::npos; })) << contents(path);
+    EXPECT_EQ(selection(driver), "");
+}
+
 TEST(InteractionTest, WheelOnTheAlternateScreenSendsArrowsOnlyInAlternateScrollMode)
 {
     Scenario scenario;

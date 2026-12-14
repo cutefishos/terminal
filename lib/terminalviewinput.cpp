@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <initializer_list>
 #include <map>
 
 #include <xkbcommon/xkbcommon-keysyms.h>
@@ -40,6 +41,17 @@ static int programButton(ui::MouseButton button)
     case ui::MouseButton::Middle: return 3;
     case ui::MouseButton::Back: return 8;
     case ui::MouseButton::Forward: return 9;
+    }
+    return 0;
+}
+
+// A button a program has down, which a drag carries; 0 for none.
+static int programMouseButton(uint32_t buttons)
+{
+    for (const ui::MouseButton button : {ui::MouseButton::Left, ui::MouseButton::Right, ui::MouseButton::Middle,
+                                         ui::MouseButton::Back, ui::MouseButton::Forward}) {
+        if (buttons & buttonBit(button))
+            return programButton(button);
     }
     return 0;
 }
@@ -509,7 +521,7 @@ void TerminalView::pointerMove(const ui::PointerEvent& event)
     if (!m_pressedLink.empty() || m_menuPress || !terminal())
         return;
     if (m_mousePress) {
-        sendMouse(MouseInput::Motion, 0, event.position, event.modifiers);
+        sendMouse(MouseInput::Motion, programMouseButton(m_buttons), event.position, event.modifiers);
         return;
     }
     if (m_drag == Drag::Pending) {
