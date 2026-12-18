@@ -111,6 +111,7 @@ private:
     void updateTitle();
     void confirmClose(const std::vector<TerminalPage*>& pages, std::function<void()> action);
     void showExitPrompt();
+    void openLinkNow(const std::string& url);
     void showLinkConfirm();
     void showPasteConfirm();
     void closeProtection(int index);

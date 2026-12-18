@@ -7,6 +7,7 @@
 #include <unistd.h>
 
 #include "base/dbus.h"
+#include "base/mime_apps.h"
 #include "base/paths.h"
 #include "base/process.h"
 #include "base/strings.h"
@@ -28,11 +29,20 @@ static std::string fromUserInput(const std::string& text)
     return trimmed;
 }
 
-bool openUrl(const std::string& url)
+bool openUrl(const std::string& url, const std::string& activationToken)
 {
     if (url.empty())
         return false;
-    return cutefish::base::Process::startDetached("xdg-open", {fromUserInput(url)}) > 0;
+    const std::string target = fromUserInput(url);
+    if (target.starts_with("file:"))
+        return cutefish::base::Process::startDetached("xdg-open", {target}) > 0;
+    // The desktop's own lists name application bundles too, which xdg-open
+    // cannot start.
+    cutefish::base::mimeapps::openUri(target, activationToken, [target](bool started) {
+        if (!started)
+            cutefish::base::Process::startDetached("xdg-open", {target});
+    });
+    return true;
 }
 
 // Asynchronous, so a file manager that is slow to start never stalls the terminal.
