@@ -8,6 +8,7 @@
 
 #include <linux/input-event-codes.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
+#include <xkbcommon/xkbcommon.h>
 
 #include "colorschemes.h"
 #include "search.h"
@@ -134,6 +135,33 @@ TEST(TerminalTest, KeysWithoutTheKittyProtocol)
         Pty pty;
         EXPECT_EQ(pty.press(key.keysym, key.modifiers, key.text, key.keycode), key.sent) << key.name;
     }
+}
+
+TEST(TerminalTest, BackspaceAndDeleteStayDistinctAcrossLayouts)
+{
+    auto* context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+    ASSERT_NE(context, nullptr);
+    for (const char* layout : {"us", "de"}) {
+        SCOPED_TRACE(layout);
+        xkb_rule_names names{};
+        names.layout = layout;
+        names.variant = std::string(layout) == "us" ? "mac" : "";
+        auto* map = xkb_keymap_new_from_names(context, &names, XKB_KEYMAP_COMPILE_NO_FLAGS);
+        ASSERT_NE(map, nullptr);
+        auto* state = xkb_state_new(map);
+        ASSERT_NE(state, nullptr);
+        Pty pty;
+        const auto press = [&](uint32_t code) {
+            char text[16]{};
+            xkb_state_key_get_utf8(state, code + 8, text, sizeof(text));
+            return pty.press(xkb_state_key_get_one_sym(state, code + 8), 0, text, code);
+        };
+        EXPECT_EQ(press(KEY_BACKSPACE), "\x7f");
+        EXPECT_EQ(press(KEY_DELETE), "\033[3~");
+        xkb_state_unref(state);
+        xkb_keymap_unref(map);
+    }
+    xkb_context_unref(context);
 }
 
 TEST(TerminalTest, KeysAreDisambiguated)
