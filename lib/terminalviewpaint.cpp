@@ -221,11 +221,14 @@ void TerminalView::paintRows(ui::Painter& painter)
             else
                 ghostty_style_default(&style);
 
+            ui::Color foreground = defaultForeground;
+            if (style.fg_color.tag == GHOSTTY_STYLE_COLOR_PALETTE && style.fg_color.value.palette < 8
+                && (style.flags & GHOSTTY_STYLE_FLAG_BOLD))
+                foreground = colorOf(colors.palette[style.fg_color.value.palette + 8]);
+            else if (style.fg_color.tag != GHOSTTY_STYLE_COLOR_NONE)
+                foreground = styleColor(style.fg_color, colors);
+
             GhosttyColorRgb rgb;
-            ui::Color foreground = ghostty_render_state_row_cells_get(m_cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_FG_COLOR,
-                                                                       &rgb) == GHOSTTY_SUCCESS
-                    ? colorOf(rgb)
-                    : defaultForeground;
             bool hasBackground = ghostty_render_state_row_cells_get(m_cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_BG_COLOR,
                                                                     &rgb) == GHOSTTY_SUCCESS;
             ui::Color background = hasBackground ? colorOf(rgb) : defaultBackground;

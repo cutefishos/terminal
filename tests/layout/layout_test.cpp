@@ -241,6 +241,34 @@ TEST_F(WindowTest, ATinyViewLeavesTheTerminalAsItIs)
     EXPECT_EQ(terminal.logicalLine(0).cells.back().first, 0);
 }
 
+TEST_F(WindowTest, BoldBrightensOnlyTheFirstEightPaletteColors)
+{
+    Windows windows(m_settings);
+    TerminalWindow::Options options = shell();
+    options.command = {"/bin/sleep", "30"};
+    TerminalWindow* window = windows.create(std::move(options));
+    TerminalPage* page = window->currentPage();
+    window->window().grab();
+    page->session().terminal().write("\033[?25l\033[2J\033[H"
+                                     "\033[31m█\033[1m█\033[91m█\033[38;2;20;70;150m█\033[0m█");
+    page->session().outputReceived();
+    window->window().grab();
+    base::EventLoop::current()->dispatch();
+    const ui::Image frame = window->window().grab();
+    term::TerminalView* view = page->terminal();
+    const ui::PointF origin = view->mapToWindow({0, 0});
+    const double scale = window->window().scale();
+    const auto& cell = view->cellMetrics();
+    const int left = int(std::lround((origin.x + 1) * scale));
+    const int y = int(std::lround((origin.y + 1) * scale)) + cell.height / 2;
+    const auto at = [&](int column) { return frame.pixel(left + column * cell.width + cell.width / 2, y); };
+    EXPECT_EQ(at(0), ui::Color::rgb(0xf7768e));
+    EXPECT_EQ(at(1), ui::Color::rgb(0xff899d));
+    EXPECT_EQ(at(2), ui::Color::rgb(0xff899d));
+    EXPECT_EQ(at(3), ui::Color::rgb(0x144696));
+    EXPECT_EQ(at(4), ui::Color::rgb(0xc0caf5));
+}
+
 // What a TUI frame looks like: the lines of one cell run on into the next,
 // with no row of pixels between them, at a scale that is not whole.
 TEST_F(WindowTest, BoxLinesJoinAcrossCellsAtFractionalScale)
