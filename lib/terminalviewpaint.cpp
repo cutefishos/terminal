@@ -171,9 +171,13 @@ void TerminalView::paintRows(ui::Painter& painter)
     const double s = m_font.scale();
     const int left = gridLeft();
     const int top = gridTop() - int(std::lround(m_scrollOffset * s));
-    const ui::RectF clip = painter.clipBounds();
-    const int clipTop = int(std::floor(clip.y * s));
-    const int clipBottom = int(std::ceil((clip.y + clip.height) * s));
+    // A frame can repaint separate bands, such as a row with new output and
+    // a distant row the cursor left. Only the rows in those bands are drawn,
+    // not every row between their outer edges: those cells would be laid out
+    // and drawn only to be clipped away.
+    std::vector<std::pair<int, int>> damageRows;
+    for (const ui::RectF& rect : painter.clipRects())
+        damageRows.emplace_back(int(std::floor(rect.y * s)), int(std::ceil((rect.y + rect.height) * s)));
     const int light = std::max(1, int(std::lround(s)));
 
     GhosttyRenderStateColors colors = GHOSTTY_INIT_SIZED(GhosttyRenderStateColors);
@@ -196,7 +200,10 @@ void TerminalView::paintRows(ui::Painter& painter)
         int32_t line = 0;
         ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_VIEWPORT_Y, &line);
         const int rowTop = top + line * cell.height;
-        if (rowTop >= clipBottom || rowTop + cell.height <= clipTop)
+        const bool damaged = std::any_of(damageRows.begin(), damageRows.end(), [&](const auto& band) {
+            return rowTop < band.second && rowTop + cell.height > band.first;
+        });
+        if (!damaged)
             continue;
         GhosttyRenderStateRowSelection selection = GHOSTTY_INIT_SIZED(GhosttyRenderStateRowSelection);
         const bool hasSelection = ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_SELECTION,
