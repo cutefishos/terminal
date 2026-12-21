@@ -300,14 +300,17 @@ void TerminalView::selectionPress(const ui::PointerEvent& event, bool apply)
     ghostty_selection_gesture_event_set(m_pressEvent, GHOSTTY_SELECTION_GESTURE_EVENT_OPT_TIME_NS, &time);
     // The window counts the clicks; the gesture, whose interval and distance
     // are 0 unless set, takes a press as a repeat only when the window did.
-    const bool repeat = event.clickCount > 1;
+    const bool touch = event.device == ui::PointerDevice::TouchScreen;
+    const bool repeat = !touch && event.clickCount > 1;
     const uint64_t interval = repeat ? UINT64_MAX : 0;
     const double distance = repeat ? HUGE_VAL : 0;
     ghostty_selection_gesture_event_set(m_pressEvent, GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_INTERVAL_NS, &interval);
     ghostty_selection_gesture_event_set(m_pressEvent, GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_DISTANCE, &distance);
     // With Control a triple click takes a command's whole output, as the shell marked it.
     const GhosttySelectionGestureBehaviors behaviors{
-            GHOSTTY_SELECTION_GESTURE_BEHAVIOR_CELL, GHOSTTY_SELECTION_GESTURE_BEHAVIOR_WORD,
+            touch && event.clickCount > 1 ? GHOSTTY_SELECTION_GESTURE_BEHAVIOR_WORD
+                                         : GHOSTTY_SELECTION_GESTURE_BEHAVIOR_CELL,
+            GHOSTTY_SELECTION_GESTURE_BEHAVIOR_WORD,
             (event.modifiers & ui::ControlModifier) ? GHOSTTY_SELECTION_GESTURE_BEHAVIOR_OUTPUT
                                                     : GHOSTTY_SELECTION_GESTURE_BEHAVIOR_LINE};
     ghostty_selection_gesture_event_set(m_pressEvent, GHOSTTY_SELECTION_GESTURE_EVENT_OPT_BEHAVIORS, &behaviors);
@@ -319,7 +322,7 @@ void TerminalView::selectionPress(const ui::PointerEvent& event, bool apply)
     // that end a word.
     uint8_t clicks = 0;
     ghostty_selection_gesture_get(m_gesture, terminal->handle(), GHOSTTY_SELECTION_GESTURE_DATA_CLICK_COUNT, &clicks);
-    if (clicks == 2 && linkSelection(event.position, &selection))
+    if ((clicks == 2 || (touch && event.clickCount == 2)) && linkSelection(event.position, &selection))
         result = GHOSTTY_SUCCESS;
     if (result == GHOSTTY_SUCCESS)
         terminal->setSelection(selection);
@@ -462,15 +465,17 @@ void TerminalView::pointerPress(const ui::PointerEvent& event)
     if (!terminal())
         return;
 
+    const bool touch = event.device == ui::PointerDevice::TouchScreen;
     m_menuPress = event.button == ui::MouseButton::Right
-            && (!terminal()->tracksMouse() || (event.modifiers & ui::ShiftModifier));
+            && (touch || !terminal()->tracksMouse() || (event.modifiers & ui::ShiftModifier));
     m_pressedLink = event.button == ui::MouseButton::Left && showsLinks(event.modifiers)
+                    && !(touch && event.clickCount > 1)
             ? linkAt(event.position.x, event.position.y)
             : std::string();
     if (!m_pressedLink.empty() || m_menuPress)
         return;
 
-    if (programTakesMouse(event.modifiers)) {
+    if (programTakesMouse(event.modifiers) && !(touch && event.clickCount > 1)) {
         // What the program does with the click may move the text under the selection.
         clearSelection();
         m_mousePress = true;

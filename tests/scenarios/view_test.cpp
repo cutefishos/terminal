@@ -125,6 +125,17 @@ TEST(ViewTest, DoubleClickSelectsAWord)
     }
 }
 
+TEST(ViewTest, HoldingAWordSelectsItWithoutAPrecedingTap)
+{
+    Scenario scenario;
+    ui::TestDriver& driver = scenario.open(printer(scenario, kWords));
+    ASSERT_TRUE(waitFor([&] { return shows(driver, "open https"); }));
+    const ui::PointF point = cellCentre(driver, cellOf(driver, "ravo"));
+    ui::TestInput::touchDown(driver.window(), 0, point, 1000);
+    ui::TestInput::touchUp(driver.window(), 0, 1600);
+    EXPECT_EQ(selection(driver), "bravo");
+}
+
 TEST(ViewTest, TripleClickSelectsTheWholeWrappedLine)
 {
     Scenario scenario;
