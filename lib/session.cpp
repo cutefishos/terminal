@@ -239,15 +239,22 @@ bool Session::hasActiveProcess() const
 std::string Session::title()
 {
     const int front = foregroundProcessGroup();
+    std::string directory;
     if (front > 0 && front != processId()) {
         if (front == m_programTitleGroup && !m_programTitle.empty())
             return m_programTitle;
-        const std::string name = foregroundProcessName();
-        if (!name.empty())
-            return name;
+        const Foreground& info = foreground();
+        if (info.valid && !info.name.empty())
+            return info.name;
+        if (info.valid && info.hasDirectory)
+            directory = info.directory;
+        else if (processId() > 0)
+            directory = directoryOf(processId()).value_or(std::string());
+    } else if (processId() > 0) {
+        // At the shell's own prompt, only its cwd is needed (skip /proc/<pid>/stat).
+        directory = directoryOf(processId()).value_or(std::string());
     }
 
-    std::string directory = currentDir();
     std::string home = cutefish::base::paths::home();
     while (home.size() > 1 && home.back() == '/')
         home.pop_back();

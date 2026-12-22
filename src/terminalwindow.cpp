@@ -371,7 +371,7 @@ TerminalWindow::TerminalWindow(Windows& windows, TerminalSettings& settings, Opt
 
     m_window->onCloseRequested = [this] { close(); };
     m_window->onActiveChanged = [this] { updateTitle(); };
-    m_window->onStatesChanged = [this] { applySettings(); };
+    m_window->onStatesChanged = [this] { updateBackground(); };
 
     m_connections.push_back(m_settings.changed.connect([this] { applySettings(); }));
     m_connections.push_back(Application::instance()->languageChanged.connect([this] { retranslate(); }));
@@ -441,6 +441,7 @@ void TerminalWindow::applySettings()
     updateBackground();
 
     m_headerContent->title->setFontFamily(m_settings.fontName());
+    m_headerContent->title->setColor(m_window->isActive() ? m_chromeForeground : m_chromeForeground.withAlpha(0.5));
     m_content->tabBar->setDarkMode(m_chromeDark);
     m_content->tabBar->setTextColor(m_chromeForeground);
     for (TerminalPage* page : m_pages)
@@ -481,21 +482,47 @@ void TerminalWindow::retranslate()
 
 void TerminalWindow::updateBackground()
 {
-    m_window->setBackgroundColor(m_terminalBackground.withAlpha(m_settings.opacity()));
-    const SizeF size = m_window->size();
-    if (m_settings.blur())
-        m_window->setBackgroundBlur({0, 0, size.width, size.height}, Theme::current().windowRadius);
-    else
-        m_window->setBackgroundBlur({}, 0);
+    const double opacity = m_settings.opacity();
+    const Color background = m_terminalBackground.withAlpha(opacity);
+    // An opaque window hides anything behind it, so blur costs compositor GPU work for nothing.
+    const bool blur = m_settings.blur() && opacity < 1.0;
+    const SizeF size = blur ? m_window->size() : SizeF{};
+    const double radius = blur ? Theme::current().windowRadius : 0;
+    if (m_backgroundApplied && background == m_appliedBackground && blur == m_appliedBlur && size == m_appliedBlurSize
+        && radius == m_appliedBlurRadius) {
+        return;
+    }
+    if (!m_backgroundApplied || background != m_appliedBackground)
+        m_window->setBackgroundColor(background);
+    if (!m_backgroundApplied || blur != m_appliedBlur || size != m_appliedBlurSize || radius != m_appliedBlurRadius) {
+        if (blur)
+            m_window->setBackgroundBlur({0, 0, size.width, size.height}, radius);
+        else
+            m_window->setBackgroundBlur({}, 0);
+    }
+    m_appliedBackground = background;
+    m_appliedBlur = blur;
+    m_appliedBlurSize = size;
+    m_appliedBlurRadius = radius;
+    m_backgroundApplied = true;
 }
 
 void TerminalWindow::updateTitle()
 {
     TerminalPage* page = currentPage();
     const std::string title = page ? page->title() : std::string();
-    m_window->setTitle(title);
-    m_headerContent->title->setText(title);
-    m_headerContent->title->setColor(m_window->isActive() ? m_chromeForeground : m_chromeForeground.withAlpha(0.5));
+    const bool active = m_window->isActive();
+    const bool titleChanged = title != m_lastWindowTitle;
+    if (titleChanged) {
+        m_lastWindowTitle = title;
+        m_window->setTitle(title);
+        m_headerContent->title->setText(title);
+    }
+    if (titleChanged || active != m_lastTitleActive) {
+        m_lastTitleActive = active;
+        m_headerContent->title->setColor(active ? m_chromeForeground : m_chromeForeground.withAlpha(0.5));
+        m_headerContent->requestLayout();
+    }
 
     // A tab being dragged out or in keeps the bar up even with one tab, so
     // it can be dragged back.
@@ -506,14 +533,15 @@ void TerminalWindow::updateTitle()
         m_content->requestLayout();
         m_overlay->requestLayout();
     }
-    for (int i = 0; i < tabCount() && i < tabBar->count(); ++i) {
-        const std::string tabTitle = m_pages[size_t(i)]->title();
-        if (tabBar->tabTitle(i) != tabTitle)
-            tabBar->setTabTitle(i, tabTitle);
+    if (showTabs) {
+        for (int i = 0; i < tabCount() && i < tabBar->count(); ++i) {
+            const std::string tabTitle = i == m_currentIndex ? title : m_pages[size_t(i)]->title();
+            if (tabBar->tabTitle(i) != tabTitle)
+                tabBar->setTabTitle(i, tabTitle);
+        }
     }
     if (m_currentIndex >= 0 && tabBar->currentIndex() != m_currentIndex)
         tabBar->setCurrentIndex(m_currentIndex);
-    m_headerContent->requestLayout();
 }
 
 TerminalPage* TerminalWindow::currentPage() const
@@ -543,7 +571,32 @@ void TerminalWindow::attach(TerminalPage* page)
                     closeTab(indexOfPage(page));
             });
     }));
-    connections.push_back(page->titleChanged.connect([this] { updateTitle(); }));
+    connections.push_back(page->titleChanged.connect([this, page] { updatePageTitle(page); }));
+}
+
+void TerminalWindow::updatePageTitle(TerminalPage* page)
+{
+    const int index = indexOfPage(page);
+    if (index < 0)
+        return;
+    const std::string title = page->title();
+    WindowTabBar* tabBar = m_content->tabBar;
+    if (m_content->tabsShown && index < tabBar->count() && tabBar->tabTitle(index) != title)
+        tabBar->setTabTitle(index, title);
+    if (index == m_currentIndex) {
+        const bool active = m_window->isActive();
+        const bool changed = title != m_lastWindowTitle;
+        if (changed) {
+            m_lastWindowTitle = title;
+            m_window->setTitle(title);
+            m_headerContent->title->setText(title);
+        }
+        if (changed || active != m_lastTitleActive) {
+            m_lastTitleActive = active;
+            m_headerContent->title->setColor(active ? m_chromeForeground : m_chromeForeground.withAlpha(0.5));
+            m_headerContent->requestLayout();
+        }
+    }
 }
 
 void TerminalWindow::showPage(int index)
