@@ -42,8 +42,7 @@ using cutefish::i18n::tr;
 using cutefish::i18n::trn;
 namespace strings = cutefish::base::strings;
 
-static constexpr double kHeaderHeight = 32;
-static constexpr double kWindowControlSize = 16;
+static constexpr double kHeaderHeight = 38;
 // The tab bar's row under the header, shown with more than one tab: its
 // track as far under the window controls as they are from the top.
 static constexpr double kTabBarHeight = 34;
@@ -79,9 +78,8 @@ public:
         newTab->setPlateAlphas({0.05, 0.10}, {0.05, 0.10});
         newTab->setVisible(false);
         header = addChild<WindowHeader>(kHeaderHeight);
-        header->setButtonMargin(0);
+        header->setButtonMargin(3);
         header->setButtonsCentered(true);
-        header->setButtonSize(kWindowControlSize);
     }
 
     WindowHeader* header;
