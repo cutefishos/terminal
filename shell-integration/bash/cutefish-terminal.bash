@@ -72,7 +72,11 @@ __cft_prompt() {
 
     # A new prompt, on a line of its own; the terminal moves the cursor
     # within the command line with arrow keys.
-    builtin printf '\e]133;A;cl=line\a'
+    if [[ -n ${BLE_VERSION-} ]]; then
+        builtin printf '\e]133;P\a'
+    else
+        builtin printf '\e]133;A;cl=line\a'
+    fi
 
     if [[ $__cft_directory != "$PWD" ]]; then
         __cft_directory=$PWD
