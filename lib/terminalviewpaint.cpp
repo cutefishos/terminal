@@ -193,6 +193,9 @@ void TerminalView::paintRows(ui::Painter& painter)
     PaintFrame frame{painter, {}, {}, {}};
     frame.texts.reserve(size_t(m_columns) * size_t(m_lines + 2));
     bool blinkingText = false;
+    bool drewEveryRow = true;
+    const int viewTop = gridTop();
+    const int viewBottom = int(std::floor(geometry().height * s)) - viewTop;
     uint32_t codepoints[16];
 
     ghostty_render_state_get(m_state, GHOSTTY_RENDER_STATE_DATA_ROW_ITERATOR, &m_rows);
@@ -203,8 +206,11 @@ void TerminalView::paintRows(ui::Painter& painter)
         const bool damaged = std::any_of(damageRows.begin(), damageRows.end(), [&](const auto& band) {
             return rowTop < band.second && rowTop + cell.height > band.first;
         });
-        if (!damaged)
+        if (!damaged) {
+            if (rowTop < viewBottom && rowTop + cell.height > viewTop)
+                drewEveryRow = false;
             continue;
+        }
         GhosttyRenderStateRowSelection selection = GHOSTTY_INIT_SIZED(GhosttyRenderStateRowSelection);
         const bool hasSelection = ghostty_render_state_row_get(m_rows, GHOSTTY_RENDER_STATE_ROW_DATA_SELECTION,
                                                                 &selection) == GHOSTTY_SUCCESS;
@@ -340,7 +346,8 @@ void TerminalView::paintRows(ui::Painter& painter)
         frame.fill(Rect(left + segment.column * cell.width, y, segment.length * cell.width, cell.lineWidth), m_linkColor);
     }
 
-    if (blinkingText != m_hasBlinkingText) {
+    // A partial repaint can find blinking text, but only a whole one its absence.
+    if (blinkingText != m_hasBlinkingText && (blinkingText || drewEveryRow)) {
         m_hasBlinkingText = blinkingText;
         if (blinkingText && !m_textBlinkTimer.isActive())
             m_textBlinkTimer.start();

@@ -41,6 +41,7 @@ public:
     void setTerminalFont(const std::string& family, double pointSize);
     void setBlinkingCursor(bool blinking);
     bool isCursorBlinking() const { return m_cursorBlinkTimer.isActive(); }
+    bool isTextBlinking() const { return m_textBlinkTimer.isActive(); }
     // 0 block, 1 underline, 2 I-beam.
     void setCursorShape(int shape);
     // The bell is passed on through notifyBell, or ignored.

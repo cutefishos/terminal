@@ -159,6 +159,40 @@ TEST_F(WindowTest, CursorBlinksAsTheProgramAsks)
     }
 }
 
+TEST_F(WindowTest, TextKeepsBlinkingWhenAnotherRowIsRepainted)
+{
+    m_settings.setBlinkingCursor(false);
+    Windows windows(m_settings);
+    TerminalWindow::Options options = shell();
+    options.command = {"/bin/sleep", "30"};
+    TerminalWindow* window = windows.create(std::move(options));
+    TerminalPage* page = window->currentPage();
+    term::TerminalView* terminal = page->terminal();
+    int64_t now = 1'000'000'000;
+    const auto show = [&](const char* sequence) {
+        page->session().terminal().write(sequence);
+        page->session().outputReceived();
+        base::EventLoop::current()->dispatch();
+        ui::TestInput::presentFrame(window->window(), now += 16'666'667);
+        return terminal->isTextBlinking();
+    };
+    EXPECT_FALSE(show("steady"));
+    EXPECT_TRUE(show("\033[2;1H\033[5mblinking\033[0m\033[8;1H"));
+    // Each of the three buffers first catches up on the blinking row; the
+    // frames after that repaint only the row written to.
+    for (int frame = 0; frame < 6; ++frame) {
+        SCOPED_TRACE(frame);
+        EXPECT_TRUE(show("x"));
+    }
+
+    // Once the text is gone, the next blink repaints every row and stops.
+    show("\033[2;1H\033[2K");
+    EXPECT_TRUE(waitFor([&] {
+        ui::TestInput::presentFrame(window->window(), now += 16'666'667);
+        return !terminal->isTextBlinking();
+    }));
+}
+
 // Links are underlined under the pointer only while Control is held.
 TEST_F(WindowTest, LinksShowWithControl)
 {
