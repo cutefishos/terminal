@@ -70,9 +70,12 @@ __cft_prompt() {
     [[ -n $__cft_prompted ]] && builtin printf '\e]133;D;%s\a' "$status"
     __cft_prompted=1
 
-    # A new prompt, on a line of its own; the terminal moves the cursor
-    # within the command line with arrow keys.
-    builtin printf '\e]133;A;cl=line\a'
+    # An attached line editor redraws in place, so a fresh line would leave its first prompt behind.
+    if builtin declare -F ble-attach ble >/dev/null && \ble; then
+        builtin printf '\e]133;P;cl=line\a'
+    else
+        builtin printf '\e]133;A;cl=line\a'
+    fi
 
     if [[ $__cft_directory != "$PWD" ]]; then
         __cft_directory=$PWD

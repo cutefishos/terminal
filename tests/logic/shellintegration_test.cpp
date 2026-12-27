@@ -128,6 +128,52 @@ protected:
     std::optional<std::string> m_savedHome;
 };
 
+TEST_F(ShellTest, AnAttachedLineEditorCanRedrawThePromptInPlace)
+{
+    write(".bashrc",
+          "function ble-attach { :; }\n"
+          "function ble { return 0; }\n"
+          "alias ble=false\n"
+          "PS1='ready> '\n"
+          "builtin printf 'left:'\n");
+    cutefish::base::EventLoop loop;
+    Session session;
+    session.setCommand({"/usr/bin/bash"});
+    session.setInitialWorkingDirectory(m_home.path());
+    session.start();
+    ASSERT_TRUE(waitFor(loop, [&] { return shows(session, "ready>"); }));
+    EXPECT_TRUE(shows(session, "left:ready>"));
+    EXPECT_TRUE(session.terminal().cursorAtPrompt());
+    EXPECT_EQ(session.terminal().reportedDirectory(), m_home.path());
+
+    Terminal& terminal = session.terminal();
+    session.sendText("abc");
+    ASSERT_TRUE(waitFor(loop, [&] { return shows(session, "ready> abc"); }));
+    const int column = terminal.cursorColumn() - 1;
+    const std::string input = terminal.promptClickInput(column, terminal.cursorLine());
+    ASSERT_FALSE(input.empty());
+    session.sendText(input);
+    EXPECT_TRUE(waitFor(loop, [&] { return terminal.cursorColumn() == column; }));
+}
+
+TEST_F(ShellTest, ADetachedLineEditorStillGetsAFreshPromptLine)
+{
+    write(".bashrc",
+          "function ble-attach { :; }\n"
+          "function ble { return 1; }\n"
+          "PS1='ready> '\n"
+          "builtin printf 'left:'\n");
+    cutefish::base::EventLoop loop;
+    Session session;
+    session.setCommand({"/usr/bin/bash"});
+    session.setInitialWorkingDirectory(m_home.path());
+    session.start();
+    ASSERT_TRUE(waitFor(loop, [&] { return shows(session, "ready>"); }));
+    EXPECT_TRUE(shows(session, "left:"));
+    EXPECT_FALSE(shows(session, "left:ready>"));
+    EXPECT_TRUE(session.terminal().cursorAtPrompt());
+}
+
 TEST_P(ShellTest, MarksPromptsReportsTheDirectoryAndKeepsTheUsersStartup)
 {
     const std::string shell = GetParam();

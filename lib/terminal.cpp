@@ -131,8 +131,8 @@ void Terminal::write(std::string_view output)
 }
 
 // libghostty-vt reports each prompt the shell marks (OSC 133) but not what
-// the shell does with clicks there: the cl and click_events options of A
-// and N, which hold until another prompt sets them. Only output in which a
+// the shell does with clicks there. The cl and click_events options of A,
+// N and P hold until another prompt sets them. Only output in which a
 // prompt started is read for them, with the end of the output before it
 // for a mark cut in two.
 void Terminal::notePromptMarks(std::string_view output)
@@ -163,7 +163,7 @@ void Terminal::notePromptMarks(std::string_view output)
 
 void Terminal::notePromptMark(std::string_view mark)
 {
-    if (!mark.starts_with('A') && !mark.starts_with('N'))
+    if (!mark.starts_with('A') && !mark.starts_with('N') && !mark.starts_with('P'))
         return;
     std::optional<PromptClick> events;
     std::optional<PromptClick> line;
