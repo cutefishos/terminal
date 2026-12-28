@@ -109,6 +109,7 @@ private:
     void quitApplication();
     void updateBackground();
     void updateTitle();
+    void updatePageTitle(TerminalPage* page);
     void confirmClose(const std::vector<TerminalPage*>& pages, std::function<void()> action);
     void showExitPrompt();
     void openLinkNow(const std::string& url);
@@ -141,6 +142,16 @@ private:
     cutefish::ui::Color m_chromeForeground;
     bool m_chromeDark = true;
     std::vector<cutefish::ui::Color> m_schemeColors;
+
+    // Last background state sent to the window, to skip redundant compositor updates.
+    cutefish::ui::Color m_appliedBackground;
+    cutefish::ui::SizeF m_appliedBlurSize;
+    double m_appliedBlurRadius = -1;
+    bool m_appliedBlur = false;
+    bool m_backgroundApplied = false;
+
+    std::string m_lastWindowTitle;
+    bool m_lastTitleActive = false;
 
     // Each dialog is a window of its own, made the first time it is needed.
     std::unique_ptr<cutefish::ui::ConfirmDialog> m_exitPrompt;
